@@ -1,0 +1,32 @@
+ARG PYTHON_VERSION=3.12-slim
+FROM python:${PYTHON_VERSION}
+
+# Install system packages in a single layer with proper cleanup
+RUN apt-get update && apt-get install -qqy --no-install-recommends \
+    # Fonts
+    fonts-wqy-zenhei \
+    fonts-noto \
+    fonts-noto-core \
+    fonts-noto-color-emoji \
+    fonts-noto-cjk \
+    # Xvfb dependencies
+    xvfb libxcb1 xauth \
+    # VNC dependencies
+    x11vnc x11-utils \
+    # Window manager and utilities
+    fluxbox xterm hsetroot feh \
+    && apt-get clean \
+    && rm -rf /var/lib/apt/lists/* /tmp/* /var/tmp/*
+
+# Copy scripts and set permissions in a single layer
+COPY start-xvfb.sh start-vnc.sh start-test.sh /usr/bin/
+RUN chmod +x /usr/bin/start-*.sh
+
+# Set environment variables
+ENV DISPLAY=:99 \
+    GEOMETRY=1920x1080x24 \
+    SCREEN_DPI=96
+
+
+# Expose VNC port
+EXPOSE 5900
